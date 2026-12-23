@@ -54,7 +54,7 @@ fun TextButton(
     enabled: Boolean = true,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     elevation: ButtonElevation? = null,
-    shape: Shape = M3ButtonDefaults.textShape,
+    shape: Shape = MaterialTheme.shapes.small,
     border: BorderStroke? = null,
     colors: ButtonColors = ButtonColors(
         containerColor = Color.Transparent,
@@ -91,7 +91,7 @@ fun Button(
     enabled: Boolean = true,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     elevation: ButtonElevation? = ButtonDefaults.buttonElevation(),
-    shape: Shape = M3ButtonDefaults.textShape,
+    shape: Shape = MaterialTheme.shapes.small,
     border: BorderStroke? = null,
     colors: ButtonColors = ButtonDefaults.buttonColors(),
     contentPadding: PaddingValues = M3ButtonDefaults.ContentPadding,
@@ -100,6 +100,7 @@ fun Button(
     val containerColor = colors.containerColor(enabled).value
     val contentColor = colors.contentColor(enabled).value
     val shadowElevation = elevation?.shadowElevation(enabled, interactionSource)?.value ?: 0.dp
+    val borderStroke = border ?: BorderStroke(2.dp, MaterialTheme.colorScheme.outline)
 
     Surface(
         onClick = onClick,
@@ -109,7 +110,7 @@ fun Button(
         color = containerColor,
         contentColor = contentColor,
         shadowElevation = shadowElevation,
-        border = border,
+        border = borderStroke,
         interactionSource = interactionSource,
         enabled = enabled,
     ) {

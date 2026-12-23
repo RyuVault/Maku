@@ -58,9 +58,9 @@ fun MangaToolbar(
             }
         },
         modifier = modifier,
-        backgroundColor = MaterialTheme.colorScheme
-            .surfaceColorAtElevation(3.dp)
+        backgroundColor = MaterialTheme.colorScheme.secondaryContainer
             .copy(alpha = if (isActionMode) 1f else backgroundAlphaProvider()),
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         navigateUp = navigateUp,
         actions = {
             var downloadExpanded by remember { mutableStateOf(false) }

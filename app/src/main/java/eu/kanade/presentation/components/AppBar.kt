@@ -12,6 +12,7 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -44,9 +45,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -72,6 +71,7 @@ fun AppBar(
 
     modifier: Modifier = Modifier,
     backgroundColor: Color? = null,
+    contentColor: Color? = null,
     // Text
     subtitle: String? = null,
     // Up button
@@ -93,6 +93,7 @@ fun AppBar(
     AppBar(
         modifier = modifier,
         backgroundColor = backgroundColor,
+        contentColor = contentColor,
         titleContent = {
             if (isActionMode) {
                 AppBarTitle(actionModeCounter.toString())
@@ -122,6 +123,7 @@ fun AppBar(
 
     modifier: Modifier = Modifier,
     backgroundColor: Color? = null,
+    contentColor: Color? = null,
     // Up button
     navigateUp: (() -> Unit)? = null,
     navigationIcon: ImageVector? = null,
@@ -156,11 +158,16 @@ fun AppBar(
             title = titleContent,
             actions = actions,
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = backgroundColor ?: MaterialTheme.colorScheme.surfaceColorAtElevation(
-                    elevation = if (isActionMode) 3.dp else 0.dp,
-                ),
+                containerColor = backgroundColor ?: MaterialTheme.colorScheme.background,
+                titleContentColor = contentColor ?: MaterialTheme.colorScheme.onBackground,
+                actionIconContentColor = contentColor ?: MaterialTheme.colorScheme.onBackground,
+                navigationIconContentColor = contentColor ?: MaterialTheme.colorScheme.onBackground,
             ),
             scrollBehavior = scrollBehavior,
+        )
+        HorizontalDivider(
+            thickness = 3.dp,
+            color = MaterialTheme.colorScheme.outline,
         )
     }
 }
@@ -199,7 +206,7 @@ fun AppBarActions(
 ) {
     var showMenu by remember { mutableStateOf(false) }
 
-    actions.filterIsInstance<AppBar.Action>().forEach {
+    actions.filterIsInstance<AppBar.Action>().map {
         TooltipBox(
             positionProvider = rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
             tooltip = {
@@ -249,7 +256,7 @@ fun AppBarActions(
             expanded = showMenu,
             onDismissRequest = { showMenu = false },
         ) {
-            overflowActions.forEach {
+            overflowActions.map {
                 DropdownMenuItem(
                     onClick = {
                         it.onClick()
@@ -308,7 +315,6 @@ fun SearchToolbar(
 
             val keyboardController = LocalSoftwareKeyboardController.current
             val focusManager = LocalFocusManager.current
-            val inputModeManager = LocalInputModeManager.current
 
             val searchAndClearFocus: () -> Unit = f@{
                 val query = searchFieldState.text.toString()
@@ -316,9 +322,7 @@ fun SearchToolbar(
                 onSearch(query)
                 focusManager.clearFocus()
                 keyboardController?.hide()
-                if (inputModeManager.inputMode == InputMode.Keyboard) {
-                    focusManager.moveFocus(FocusDirection.Next)
-                }
+                focusManager.moveFocus(FocusDirection.Next)
             }
 
             BasicTextField(

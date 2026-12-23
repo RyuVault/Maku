@@ -7,6 +7,7 @@ import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
@@ -71,8 +73,11 @@ import com.mikepenz.markdown.model.markdownAnnotator
 import com.mikepenz.markdown.model.markdownAnnotatorConfig
 import com.mikepenz.markdown.utils.getUnescapedTextInNode
 import eu.kanade.presentation.components.DropdownMenu
+import eu.kanade.presentation.components.MakuColors
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.source.Source
+import eu.kanade.tachiyomi.source.getNameForMangaInfo
+import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
@@ -89,7 +94,6 @@ import mihon.icons.materialsymbols.rounded.Person
 import mihon.icons.materialsymbols.rounded.Public
 import mihon.icons.materialsymbols.rounded.Schedule
 import mihon.icons.materialsymbols.rounded.Sync
-import mihon.icons.materialsymbols.rounded.UpdateDisabled
 import mihon.icons.materialsymbols.roundedfilled.Brush
 import mihon.icons.materialsymbols.roundedfilled.Favorite
 import mihon.icons.materialsymbols.roundedfilled.Pause
@@ -98,8 +102,6 @@ import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.ast.findChildOfType
 import tachiyomi.domain.manga.model.Manga
-import tachiyomi.domain.manga.model.MangaStatus
-import tachiyomi.domain.source.model.legacyLang
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
 import tachiyomi.presentation.core.components.material.TextButton
@@ -118,61 +120,44 @@ fun MangaInfoBox(
     appBarPadding: Dp,
     manga: Manga,
     source: Source,
-    sourceName: String,
     isStubSource: Boolean,
     onCoverClick: () -> Unit,
     doSearch: (query: String, global: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier) {
-        // Backdrop
-        val backdropGradientColors = listOf(
-            Color.Transparent,
-            MaterialTheme.colorScheme.background,
-        )
-        AsyncImage(
-            model = ImageRequest.Builder(LocalContext.current)
-                .data(manga)
-                .crossfade(true)
-                .build(),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .matchParentSize()
-                .drawWithContent {
-                    drawContent()
-                    drawRect(
-                        brush = Brush.verticalGradient(colors = backdropGradientColors),
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.secondaryContainer),
+    ) {
+        // Bauhaus masthead: solid yellow field carries the cover and source info.
+        Box(modifier = Modifier.fillMaxWidth()) {
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSecondaryContainer) {
+                if (!isTabletUi) {
+                    MangaAndSourceTitlesSmall(
+                        appBarPadding = appBarPadding,
+                        manga = manga,
+                        source = source,
+                        isStubSource = isStubSource,
+                        onCoverClick = onCoverClick,
+                        doSearch = doSearch,
+                    )
+                } else {
+                    MangaAndSourceTitlesLarge(
+                        appBarPadding = appBarPadding,
+                        manga = manga,
+                        source = source,
+                        isStubSource = isStubSource,
+                        onCoverClick = onCoverClick,
+                        doSearch = doSearch,
                     )
                 }
-                .blur(4.dp)
-                .alpha(0.2f),
-        )
-
-        // Manga & source info
-        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-            if (!isTabletUi) {
-                MangaAndSourceTitlesSmall(
-                    appBarPadding = appBarPadding,
-                    manga = manga,
-                    source = source,
-                    sourceName = sourceName,
-                    isStubSource = isStubSource,
-                    onCoverClick = onCoverClick,
-                    doSearch = doSearch,
-                )
-            } else {
-                MangaAndSourceTitlesLarge(
-                    appBarPadding = appBarPadding,
-                    manga = manga,
-                    source = source,
-                    sourceName = sourceName,
-                    isStubSource = isStubSource,
-                    onCoverClick = onCoverClick,
-                    doSearch = doSearch,
-                )
             }
         }
+        HorizontalDivider(
+            thickness = 3.dp,
+            color = MaterialTheme.colorScheme.outline,
+        )
     }
 }
 
@@ -351,7 +336,6 @@ private fun MangaAndSourceTitlesLarge(
     appBarPadding: Dp,
     manga: Manga,
     source: Source,
-    sourceName: String,
     isStubSource: Boolean,
     onCoverClick: () -> Unit,
     doSearch: (query: String, global: Boolean) -> Unit,
@@ -363,7 +347,9 @@ private fun MangaAndSourceTitlesLarge(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         MangaCover.Book(
-            modifier = Modifier.fillMaxWidth(0.65f),
+            modifier = Modifier
+                .fillMaxWidth(0.65f)
+                .border(3.dp, MakuColors.Ink),
             data = ImageRequest.Builder(LocalContext.current)
                 .data(manga)
                 .crossfade(true)
@@ -378,7 +364,6 @@ private fun MangaAndSourceTitlesLarge(
             artist = manga.artist,
             status = manga.status,
             source = source,
-            sourceName = sourceName,
             isStubSource = isStubSource,
             doSearch = doSearch,
             textAlign = TextAlign.Center,
@@ -391,7 +376,6 @@ private fun MangaAndSourceTitlesSmall(
     appBarPadding: Dp,
     manga: Manga,
     source: Source,
-    sourceName: String,
     isStubSource: Boolean,
     onCoverClick: () -> Unit,
     doSearch: (query: String, global: Boolean) -> Unit,
@@ -406,7 +390,8 @@ private fun MangaAndSourceTitlesSmall(
         MangaCover.Book(
             modifier = Modifier
                 .sizeIn(maxWidth = 100.dp)
-                .align(Alignment.Top),
+                .align(Alignment.Top)
+                .border(3.dp, MakuColors.Ink),
             data = ImageRequest.Builder(LocalContext.current)
                 .data(manga)
                 .crossfade(true)
@@ -423,7 +408,6 @@ private fun MangaAndSourceTitlesSmall(
                 artist = manga.artist,
                 status = manga.status,
                 source = source,
-                sourceName = sourceName,
                 isStubSource = isStubSource,
                 doSearch = doSearch,
             )
@@ -436,9 +420,8 @@ private fun ColumnScope.MangaContentInfo(
     title: String,
     author: String?,
     artist: String?,
-    status: MangaStatus,
+    status: Long,
     source: Source,
-    sourceName: String,
     isStubSource: Boolean,
     doSearch: (query: String, global: Boolean) -> Unit,
     textAlign: TextAlign? = LocalTextStyle.current.textAlign,
@@ -525,14 +508,12 @@ private fun ColumnScope.MangaContentInfo(
     ) {
         Icon(
             imageVector = when (status) {
-                MangaStatus.Ongoing -> MaterialSymbols.Rounded.Schedule
-                MangaStatus.Completed -> MaterialSymbols.Rounded.DoneAll
-                MangaStatus.Licensed -> MaterialSymbols.Rounded.AttachMoney
-                MangaStatus.PublishingFinished -> MaterialSymbols.Rounded.Check
-                MangaStatus.Cancelled -> MaterialSymbols.Rounded.Close
-                MangaStatus.OnHiatus -> MaterialSymbols.RoundedFilled.Pause
-                MangaStatus.Dropped -> MaterialSymbols.Rounded.UpdateDisabled
-                MangaStatus.Upcoming -> MaterialSymbols.Rounded.HourglassEmpty
+                SManga.ONGOING.toLong() -> MaterialSymbols.Rounded.Schedule
+                SManga.COMPLETED.toLong() -> MaterialSymbols.Rounded.DoneAll
+                SManga.LICENSED.toLong() -> MaterialSymbols.Rounded.AttachMoney
+                SManga.PUBLISHING_FINISHED.toLong() -> MaterialSymbols.Rounded.Check
+                SManga.CANCELLED.toLong() -> MaterialSymbols.Rounded.Close
+                SManga.ON_HIATUS.toLong() -> MaterialSymbols.RoundedFilled.Pause
                 else -> MaterialSymbols.Rounded.Block
             },
             contentDescription = null,
@@ -543,14 +524,12 @@ private fun ColumnScope.MangaContentInfo(
         ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
             Text(
                 text = when (status) {
-                    MangaStatus.Ongoing -> stringResource(MR.strings.ongoing)
-                    MangaStatus.Completed -> stringResource(MR.strings.completed)
-                    MangaStatus.Licensed -> stringResource(MR.strings.licensed)
-                    MangaStatus.PublishingFinished -> stringResource(MR.strings.publishing_finished)
-                    MangaStatus.Cancelled -> stringResource(MR.strings.cancelled)
-                    MangaStatus.OnHiatus -> stringResource(MR.strings.on_hiatus)
-                    MangaStatus.Dropped -> stringResource(MR.strings.dropped)
-                    MangaStatus.Upcoming -> stringResource(MR.strings.upcoming)
+                    SManga.ONGOING.toLong() -> stringResource(MR.strings.ongoing)
+                    SManga.COMPLETED.toLong() -> stringResource(MR.strings.completed)
+                    SManga.LICENSED.toLong() -> stringResource(MR.strings.licensed)
+                    SManga.PUBLISHING_FINISHED.toLong() -> stringResource(MR.strings.publishing_finished)
+                    SManga.CANCELLED.toLong() -> stringResource(MR.strings.cancelled)
+                    SManga.ON_HIATUS.toLong() -> stringResource(MR.strings.on_hiatus)
                     else -> stringResource(MR.strings.unknown)
                 },
                 overflow = TextOverflow.Ellipsis,
@@ -568,7 +547,7 @@ private fun ColumnScope.MangaContentInfo(
                 )
             }
             Text(
-                text = sourceName,
+                text = source.getNameForMangaInfo(),
                 modifier = Modifier.clickableNoIndication {
                     doSearch(source.query(), false)
                 },
@@ -579,7 +558,7 @@ private fun ColumnScope.MangaContentInfo(
     }
 }
 
-private fun Source.query(): String = """src:"$name" lang:$legacyLang""".takeIf { name.isNotBlank() } ?: "srcid:$id"
+private fun Source.query(): String = """src:"$name" lang:$lang""".takeIf { name.isNotBlank() } ?: "srcid:$id"
 
 @Composable
 private fun descriptionAnnotator(loadImages: Boolean, linkStyle: SpanStyle) = remember(loadImages, linkStyle) {

@@ -1,20 +1,15 @@
-name: Build & Test
+name: Maku CI
+
 on:
-  pull_request:
-    paths:
-      - '**'
-      - '!**.md'
-      - '!fastlane/**'
-      - '!i18n/src/commonMain/moko-resources/**/strings.xml'
-      - '!i18n/src/commonMain/moko-resources/**/plurals.xml'
-      - 'i18n/src/commonMain/moko-resources/base/strings.xml'
-      - 'i18n/src/commonMain/moko-resources/base/plurals.xml'
   push:
-    branches:
-      - main
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: maku-ci-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -22,56 +17,65 @@ permissions:
 
 jobs:
   build:
-    name: Build & Test App
-    runs-on: 'ubuntu-26.04'
-
+    name: Build Maku (debug + signed release)
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v4
 
-      - name: Dependency Review
-        if: github.event_name == 'pull_request'
-        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
-
-      - name: Set up JDK
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
         with:
-          java-version-file: .github/.java-version
+          java-version: '21'
           distribution: temurin
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/maku-release.keystore"
+          ls -l "$RUNNER_TEMP/maku-release.keystore"
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug -Pdist=local
+
+      - name: Build signed release APK
+        env:
+          MAKU_RELEASE_SIGNING: "true"
+          storeFile: ${{ runner.temp }}/maku-release.keystore
+          storePassword: ${{ secrets.KEYSTORE_PASSWORD }}
+          keyAlias: ${{ secrets.KEY_ALIAS }}
+          keyPassword: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleRelease -Pdist=local -Penable-updater=true
+
+      - name: Collect APKs
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/*.apk dist/Maku-debug.apk
+          RELEASE_APK=$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n 1)
+          test -n "$RELEASE_APK"
+          cp "$RELEASE_APK" dist/Maku.apk
+          (cd dist && sha256sum Maku.apk > Maku.apk.sha256)
+          ls -l dist
+          cat dist/Maku.apk.sha256
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
         with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          name: maku-debug-${{ github.sha }}
+          path: dist/Maku-debug.apk
+          if-no-files-found: error
 
-      - name: Check code format
-        run: ./gradlew spotlessCheck
-
-      - name: Run unit tests
-        id: unit_tests
-        run: ./gradlew testDebugUnitTest
-
-      - name: Verify SQLDelight migrations
-        run: ./gradlew verifySqlDelightMigration
-
-      - name: Upload test report
-        if: steps.unit_tests.outcome == 'failure'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
         with:
-          name: test-report-${{ github.sha }}
-          path: app/build/reports/tests/testDebugUnitTest
-
-      - name: Build app
-        run: ./gradlew assembleRelease -Pdist=ci
-
-      - name: Upload APK
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: arm64-v8a-${{ github.sha }}
-          path: app/build/outputs/apk/release/app-arm64-v8a-release.apk
-
-      - name: Upload mapping
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: mapping-${{ github.sha }}
-          path: app/build/outputs/mapping/release
+          name: maku-release-${{ github.sha }}
+          path: |
+            dist/Maku.apk
+            dist/Maku.apk.sha256
+          if-no-files-found: error

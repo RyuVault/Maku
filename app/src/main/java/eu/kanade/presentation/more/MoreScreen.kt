@@ -1,10 +1,14 @@
 package eu.kanade.presentation.more
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
+import eu.kanade.presentation.components.BauhausBanner
+import eu.kanade.presentation.components.BauhausStripe
 import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import eu.kanade.tachiyomi.ui.more.DownloadQueueState
@@ -46,9 +50,13 @@ fun MoreScreen(
     Scaffold { contentPadding ->
         ScrollbarLazyColumn(contentPadding = contentPadding) {
             item {
-                LogoHeader(
-                    iconPadding = PaddingValues(vertical = 32.dp),
-                )
+                Column {
+                    BauhausBanner(
+                        title = "MAKU",
+                        subtitle = stringResource(MR.strings.maku_tagline),
+                    )
+                    BauhausStripe()
+                }
             }
             item {
                 SwitchPreferenceWidget(
@@ -69,7 +77,7 @@ fun MoreScreen(
                 )
             }
 
-            item { HorizontalDivider() }
+            item { HorizontalDivider(thickness = 2.dp, color = MaterialTheme.colorScheme.outline) }
 
             item {
                 val downloadQueueState = downloadQueueStateProvider()
@@ -122,7 +130,7 @@ fun MoreScreen(
                 )
             }
 
-            item { HorizontalDivider() }
+            item { HorizontalDivider(thickness = 2.dp, color = MaterialTheme.colorScheme.outline) }
 
             item {
                 TextPreferenceWidget(

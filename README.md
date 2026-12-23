@@ -1,86 +1,67 @@
-<div align="center">
+# Maku
 
-<a href="https://mihon.app">
-    <img src="./.github/assets/logo.png" alt="Mihon logo" title="Mihon logo" width="80"/>
-</a>
+Pembaca manga Android bergaya Bauhaus, dibangun sebagai fork dari [Mihon](https://github.com/mihonapp/mihon).
 
-# Mihon [App](#)
+- **Application ID:** `app.maku.reader`
+- **Versi:** `0.1.0-maku.1`
+- **Minimum Android:** 8.0 (API 26), sama dengan Mihon
+- **Bahasa:** Indonesia sebagai bahasa utama
+- **Lisensi:** Apache-2.0 (lihat `LICENSE` dan `NOTICE`)
 
-### Full-featured reader
-Discover and read manga, webtoons, comics, and more – easier than ever on your Android device.
+## Tampilan
 
-[![Discord server](https://img.shields.io/discord/1195734228319617024.svg?label=&labelColor=6A7EC2&color=7389D8&logo=discord&logoColor=FFFFFF)](https://discord.gg/mihon)
-[![GitHub downloads](https://img.shields.io/github/downloads/mihonapp/mihon/total?label=downloads&labelColor=27303D&color=0D1117&logo=github&logoColor=FFFFFF&style=flat)](https://mihon.app/download)
+Palet poster Bauhaus:
 
-[![CI](https://img.shields.io/github/actions/workflow/status/mihonapp/mihon/build.yml?labelColor=27303D)](https://github.com/mihonapp/mihon/actions/workflows/build_push.yml)
-[![License: Apache-2.0](https://img.shields.io/github/license/mihonapp/mihon?labelColor=27303D&color=0877d2)](/LICENSE)
-[![Translation status](https://img.shields.io/weblate/progress/mihon?labelColor=27303D&color=946300)](https://hosted.weblate.org/engage/mihon/)
+| Warna | Hex |
+|---|---|
+| Merah | `#D62828` |
+| Kuning | `#F4C300` |
+| Biru | `#1F4E9C` |
+| Krem | `#F2EBDD` |
+| Tinta | `#111111` |
 
-## Download
+Tema terang dan gelap memakai sudut tegas (0 dp), garis tepi hitam 2–3 dp, kartu datar tanpa bayangan, header kuning solid di layar detail manga, serta tipografi Jost untuk seluruh teks aplikasi.
 
-[![Mihon Stable](https://img.shields.io/github/release/mihonapp/mihon.svg?maxAge=3600&label=Stable&labelColor=06599d&color=043b69)](https://mihon.app/download)
-[![Mihon Beta](https://img.shields.io/github/v/release/mihonapp/mihon-preview.svg?maxAge=3600&label=Beta&labelColor=2c2c47&color=1c1c39)](https://mihon.app/download)
+## Fitur
 
-*Requires Android 8.0 or higher.*
+- Semua fitur inti Mihon: sumber ekstensi, perpustakaan, riwayat, pembaruan, unduhan, pelacakan, cadangan, dan pembaca manga.
+- Antarmuka dan teks berbahasa Indonesia.
+- Pemeriksa pembaruan mengarah ke rilis GitHub `RyuVault/Maku` (tidak ada telemetri).
+- Tanpa kampanye donasi pihak ketiga; tautan dukungan mengarah ke repositori dan halaman Issues Maku.
 
-## Features
+## Build lokal
 
-<div align="left">
+Prasyarat: JDK 21 dan Android SDK. Proyek memakai Gradle wrapper.
 
-* Local reading of content.
-* A configurable reader with multiple viewers, reading directions and other settings.
-* Tracker support: [MangaBaka](https://mangabaka.org), [MyAnimeList](https://myanimelist.net/), [AniList](https://anilist.co/), [Kitsu](https://kitsu.app/), [MangaUpdates](https://mangaupdates.com), [Shikimori](https://shikimori.one), [Bangumi](https://bgm.tv/), and [Hikka](https://hikka.io/) support.
-* Categories to organize your library.
-* Light and dark themes.
-* Schedule updating your library for new chapters.
-* Create backups locally to read offline or to your desired cloud service.
-* Plus much more...
+```bash
+# APK debug
+./gradlew assembleDebug -Pdist=local
 
-</div>
+# APK release bertanda tangan
+export MAKU_RELEASE_SIGNING=true
+export storeFile=/path/ke/to/maku-release.jks
+export storePassword=...   # isi dari penyimpanan rahasia Anda
+export keyAlias=maku
+export keyPassword=...
+./gradlew assembleRelease -Pdist=local -Penable-updater=true
+```
 
-## Contributing
+Keluaran debug: `app/build/outputs/apk/debug/app-debug.apk`.
+Keluaran release: `app/build/outputs/apk/release/`.
 
-[Code of conduct](./CODE_OF_CONDUCT.md) · [Contributing guide](./CONTRIBUTING.md)
+## CI
 
-Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
+Workflow `.github/workflows/build.yml` membangun APK debug dan release bertanda tangan di setiap push ke `main`, tag `v*`, pull request, atau lewat `workflow_dispatch`.
 
-Before reporting a new issue, take a look at the [FAQ](https://mihon.app/docs/faq/general), the [changelog](https://mihon.app/changelogs/) and the already opened [issues](https://github.com/mihonapp/mihon/issues); if you got any questions, join our [Discord server](https://discord.gg/mihon).
+Secret yang dipakai workflow:
 
+- `KEYSTORE_BASE64` — isi berkas keystore yang di-encode base64
+- `KEYSTORE_PASSWORD` — sandi penyimpanan keystore
+- `KEY_ALIAS` — alias kunci (`maku`)
+- `KEY_PASSWORD` — sandi kunci
 
-### Repositories
+Berkas keystore dan sandi tidak pernah disimpan di repositori.
 
-[![mihonapp/website - GitHub](https://github-stats-extended.vercel.app/api/pin/?username=mihonapp&repo=website&bg_color=161B22&text_color=c9d1d9&title_color=0877d2&icon_color=0877d2&border_radius=8&hide_border=true&description_lines_count=2)](https://github.com/mihonapp/website/)
-[![mihonapp/bitmap.kt - GitHub](https://github-stats-extended.vercel.app/api/pin/?username=mihonapp&repo=bitmap.kt&bg_color=161B22&text_color=c9d1d9&title_color=0877d2&icon_color=0877d2&border_radius=8&hide_border=true&description_lines_count=2)](https://github.com/mihonapp/bitmap.kt/)
+## Atribusi
 
-### Credits
-
-Thank you to all the people who have contributed!
-
-<a href="https://github.com/mihonapp/mihon/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=mihonapp/mihon" alt="Mihon app contributors" title="Mihon app contributors" width="800"/>
-</a>
-
-### Disclaimer
-
-The developer(s) of this application does not have any affiliation with the content providers available, and this application hosts zero content.
-
-### License
-
-<pre>
-Copyright © 2015 Javier Tomás
-Copyright © 2024 Mihon Open Source Project
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-</pre>
-
-</div>
+Maku adalah fork dari Mihon dan Tachiyomi. Kode asli serta seluruh kontribusinya tetap berada di bawah Apache License 2.0. Maku bukan produk resmi Mihon dan tidak berafiliasi dengan proyek tersebut.

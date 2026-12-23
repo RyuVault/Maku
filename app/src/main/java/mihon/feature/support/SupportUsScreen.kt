@@ -1,138 +1,142 @@
 package mihon.feature.support
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import cafe.adriel.voyager.navigator.LocalNavigator
+import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.components.AppBar
+import eu.kanade.presentation.components.BauhausStripe
+import eu.kanade.presentation.components.MakuColors
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
-import mihon.core.navigation.LocalNavigator
+import eu.kanade.presentation.util.Screen
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.OpenInNew
-import mihon.icons.simpleicons.Discord
-import mihon.icons.simpleicons.OpenCollective
-import mihon.icons.simpleicons.Patreon
-import mihon.icons.simpleicons.SimpleIcons
-import tachiyomi.core.common.Constants
+import mihon.icons.simpleicons.Github
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
-@Composable
-fun SupportUsScreen() {
-    val navigator = LocalNavigator.current
-    val uriHandler = LocalUriHandler.current
+private const val MAKU_REPO_URL = "https://github.com/RyuVault/Maku"
+private const val MAKU_ISSUES_URL = "https://github.com/RyuVault/Maku/issues"
 
-    Scaffold(
-        topBar = {
-            AppBar(
-                title = stringResource(MR.strings.label_support_us),
-                navigateUp = navigator::pop,
-            )
-        },
-    ) { paddingValues ->
-        Column(
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-            modifier = Modifier.verticalScroll(rememberScrollState()).padding(
-                remember(paddingValues) {
-                    object : PaddingValues {
-                        override fun calculateLeftPadding(layoutDirection: LayoutDirection): Dp {
-                            return paddingValues.calculateLeftPadding(layoutDirection) +
-                                MaterialTheme.padding.medium
-                        }
+class SupportUsScreen : Screen() {
 
-                        override fun calculateTopPadding(): Dp {
-                            return 0.dp
-                        }
+    @Composable
+    override fun Content() {
+        val navigator = LocalNavigator.currentOrThrow
+        val uriHandler = LocalUriHandler.current
 
-                        override fun calculateRightPadding(layoutDirection: LayoutDirection): Dp {
-                            return paddingValues.calculateRightPadding(layoutDirection) +
-                                MaterialTheme.padding.medium
-                        }
-
-                        override fun calculateBottomPadding(): Dp {
-                            return 0.dp
-                        }
-                    }
-                },
-            ),
-        ) {
-            Spacer(modifier = Modifier.height(paddingValues.calculateTopPadding()))
-
-            Text(
-                text = stringResource(MR.strings.supportUsScreen_perks),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium),
-            )
-
-            SupportItem(
-                icon = SimpleIcons.Patreon,
-                title = stringResource(MR.strings.supportUsScreen_donationPlatform_patreon),
-                onClick = { uriHandler.openUri(Constants.URL_DONATE_PATREON) },
-            )
-            SupportItem(
-                icon = SimpleIcons.OpenCollective,
-                title = stringResource(MR.strings.supportUsScreen_donationPlatform_opencollective),
-                onClick = { uriHandler.openUri(Constants.URL_DONATE_OPENCOLLECTIVE) },
-            )
-
-            Text(
-                text = stringResource(MR.strings.supportUsScreen_currentlySupportedBy, 200),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium),
-            )
-
-            Text(
-                text = stringResource(MR.strings.supportUsScreen_contactForDetailsMessage),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium),
-            )
-
-            SupportItem(
-                icon = SimpleIcons.Discord,
-                title = stringResource(MR.strings.supportUsScreen_contactPlatform),
-                onClick = { uriHandler.openUri(Constants.URL_DISCORD) },
-            )
-
-            Spacer(modifier = Modifier.height(paddingValues.calculateBottomPadding()))
-        }
-    }
-}
-
-@Composable
-private fun SupportItem(
-    icon: ImageVector,
-    title: String,
-    onClick: () -> Unit,
-) {
-    Card {
-        TextPreferenceWidget(
-            title = title,
-            icon = icon,
-            widget = {
-                Icon(
-                    imageVector = MaterialSymbols.AutoMirroredRounded.OpenInNew,
-                    contentDescription = null,
+        Scaffold(
+            topBar = {
+                AppBar(
+                    title = stringResource(MR.strings.label_support_us),
+                    navigateUp = navigator::pop,
                 )
             },
-            onPreferenceClick = onClick,
-        )
+        ) { paddingValues ->
+            Column(
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = paddingValues.calculateTopPadding()),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.secondaryContainer)
+                        .padding(horizontal = 20.dp, vertical = 18.dp),
+                ) {
+                    Text(
+                        text = "MAKU ITU GRATIS",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Black,
+                        color = MakuColors.Ink,
+                    )
+                    Text(
+                        text = stringResource(MR.strings.supportUsScreen.currentlySupportedBy, 200),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MakuColors.Ink,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+                BauhausStripe()
+
+                SupportItem(
+                    icon = SimpleIcons.Github,
+                    title = "Repositori GitHub Maku",
+                    onClick = { uriHandler.openUri(MAKU_REPO_URL) },
+                )
+                SupportItem(
+                    icon = MaterialSymbols.AutoMirroredRounded.OpenInNew,
+                    title = "Laporan bug & ide fitur",
+                    onClick = { uriHandler.openUri(MAKU_ISSUES_URL) },
+                )
+                SupportItem(
+                    icon = MaterialSymbols.AutoMirroredRounded.OpenInNew,
+                    title = "Lisensi Apache-2.0",
+                    onClick = { uriHandler.openUri("$MAKU_REPO_URL/blob/main/LICENSE") },
+                )
+
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    shape = MaterialTheme.shapes.medium,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(2.dp, MaterialTheme.colorScheme.outline),
+                ) {
+                    Text(
+                        text = "Maku dibangun di atas Mihon (github.com/mihonapp/mihon) dan kontributor-kontributornya. " +
+                            "Semua kredit untuk fondasi pembaca manga ini tetap milik mereka.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(16.dp),
+                    )
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun SupportItem(
+        icon: ImageVector,
+        title: String,
+        onClick: () -> Unit,
+    ) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            shape = MaterialTheme.shapes.small,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(2.dp, MaterialTheme.colorScheme.outline),
+        ) {
+            TextPreferenceWidget(
+                title = title,
+                icon = icon,
+                widget = {
+                    Icon(
+                        imageVector = MaterialSymbols.AutoMirroredRounded.OpenInNew,
+                        contentDescription = null,
+                    )
+                },
+                onPreferenceClick = onClick,
+            )
+        }
     }
 }

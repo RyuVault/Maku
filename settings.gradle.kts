@@ -28,14 +28,13 @@ dependencyResolutionManagement {
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
-rootProject.name = "Mihon"
+rootProject.name = "Maku"
 include(":app")
 include(":baseline-profile")
 include(":core-metadata")
 include(":core:archive")
 include(":core:common")
 include(":core:metro")
-include(":core:navigation")
 include(":data")
 include(":domain")
 include(":i18n")
