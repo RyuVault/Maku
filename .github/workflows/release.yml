@@ -60,6 +60,18 @@ jobs:
           (cd dist && sha256sum Maku.apk > Maku.apk.sha256)
           cat dist/Maku.apk.sha256
 
+      - name: Verify APK signature and package
+        run: |
+          set -euo pipefail
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs dist/Maku.apk | tee apk-signing.txt
+          grep -qi "a745aa1f61fa92f27250db2b430547cabe9c9f6deab38d3546f4c25c5d14cb8d" apk-signing.txt
+          "$BT/aapt" dump badging dist/Maku.apk | head -1 | tee apk-badging.txt
+          grep -q "name='app.maku.reader'" apk-badging.txt
+          grep -q "versionName='0.1.0-maku.1'" apk-badging.txt
+          ls -l dist/Maku.apk dist/Maku.apk.sha256
+          cat dist/Maku.apk.sha256
+
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
