@@ -2,6 +2,8 @@
 
 Pembaca manga Android bergaya Bauhaus, dibangun sebagai fork dari [Mihon](https://github.com/mihonapp/mihon).
 
+![Maku: pembaca manga. Tanpa ribet.](docs/images/maku-banner.png)
+
 - **Application ID:** `app.maku.reader`
 - **Versi:** `0.1.0-maku.1`
 - **Minimum Android:** 8.0 (API 26), sama dengan Mihon
@@ -21,6 +23,13 @@ Palet poster Bauhaus:
 | Tinta | `#111111` |
 
 Tema terang dan gelap memakai sudut tegas (0 dp), garis tepi hitam 2–3 dp, kartu datar tanpa bayangan, header kuning solid di layar detail manga, serta tipografi Jost untuk seluruh teks aplikasi.
+
+<p align="center">
+  <img src="docs/images/maku-library-light.png" width="320" alt="Mockup layar Pustaka Maku, tema terang">
+  <img src="docs/images/maku-library-dark.png" width="320" alt="Mockup layar Pustaka Maku, tema gelap">
+</p>
+
+*Mockup layar Pustaka (tema terang dan gelap) yang dirender ulang dari kode tema, font Jost, dan ikon Maku di repositori ini. Ini belum tangkapan layar perangkat asli.*
 
 ## Fitur
 
